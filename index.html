@@ -1,0 +1,392 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>Annual Event Detection</title>  <style>  
+  
+*{  
+margin:0;  
+padding:0;  
+box-sizing:border-box;  
+}  
+  
+body{  
+background:#050505;  
+color:#00ff88;  
+font-family:Consolas, monospace;  
+height:100vh;  
+overflow:hidden;  
+display:flex;  
+justify-content:center;  
+align-items:center;  
+}  
+  
+.screen{  
+width:90%;  
+max-width:850px;  
+}  
+  
+.line{  
+margin:14px 0;  
+opacity:0;  
+animation:fade .6s forwards;  
+}  
+  
+@keyframes fade{  
+to{opacity:1;}  
+}  
+  
+.progress{  
+width:100%;  
+height:10px;  
+background:#111;  
+border-radius:20px;  
+overflow:hidden;  
+margin-top:8px;  
+}  
+  
+.fill{  
+height:100%;  
+width:0%;  
+background:#00ff88;  
+transition:width 2s;  
+}  
+  
+.stats{  
+display:none;  
+margin-top:25px;  
+}  
+  
+.stat{  
+margin:15px 0;  
+}  
+  
+.bar{  
+width:100%;  
+height:8px;  
+background:#111;  
+border-radius:20px;  
+overflow:hidden;  
+margin-top:5px;  
+}  
+  
+.barfill{  
+height:100%;  
+width:0;  
+background:#00ff88;  
+transition:width 2s;  
+}  
+  
+.glitch{  
+animation:glitch .12s infinite;  
+}  
+  
+@keyframes glitch{  
+0%{transform:translate(0);}  
+25%{transform:translate(-3px,2px);}  
+50%{transform:translate(3px,-2px);}  
+75%{transform:translate(-2px,-3px);}  
+100%{transform:translate(0);}  
+}  
+  
+.errorScreen{  
+display:none;  
+text-align:center;  
+color:white;  
+}  
+  
+.errorTitle{  
+font-size:32px;  
+color:#ff4444;  
+letter-spacing:3px;  
+margin-bottom:25px;  
+}  
+  
+.errorText{  
+font-size:20px;  
+line-height:2;  
+opacity:.9;  
+}  
+  
+.blackout{  
+position:fixed;  
+inset:0;  
+background:black;  
+display:none;  
+z-index:999;  
+}  
+  
+/* OSCAR REVEAL */  
+  
+.award{  
+display:none;  
+position:fixed;  
+inset:0;  
+background:  
+radial-gradient(circle at center,  
+rgba(255,215,0,.08),  
+rgba(0,0,0,1) 60%);  
+justify-content:center;  
+align-items:center;  
+flex-direction:column;  
+text-align:center;  
+font-family:Georgia, serif;  
+color:white;  
+overflow:hidden;  
+}  
+  
+.spotlight{  
+position:absolute;  
+top:-100px;  
+width:500px;  
+height:700px;  
+background:linear-gradient(  
+to bottom,  
+rgba(255,255,255,.20),  
+transparent  
+);  
+clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);  
+filter:blur(12px);  
+animation:spotlight 3s ease-in-out infinite alternate;  
+}  
+  
+@keyframes spotlight{  
+from{  
+transform:translateX(-40px);  
+}  
+to{  
+transform:translateX(40px);  
+}  
+}  
+  
+.awardSmall{  
+font-size:14px;  
+letter-spacing:6px;  
+color:#d4af37;  
+margin-bottom:20px;  
+opacity:.9;  
+}  
+  
+.awardText{  
+font-size:26px;  
+opacity:.9;  
+margin-bottom:15px;  
+}  
+  
+.name{  
+font-size:90px;  
+font-weight:bold;  
+color:#ffd700;  
+text-shadow:  
+0 0 10px #ffd700,  
+0 0 25px #ffd700,  
+0 0 50px #ffd700;  
+opacity:0;  
+transform:scale(.8);  
+}  
+  
+.showName{  
+animation:nameReveal 2s forwards;  
+}  
+  
+@keyframes nameReveal{  
+to{  
+opacity:1;  
+transform:scale(1);  
+}  
+}  
+  
+.card{  
+margin-top:35px;  
+border:1px solid rgba(255,215,0,.3);  
+padding:20px 30px;  
+border-radius:20px;  
+backdrop-filter:blur(10px);  
+background:rgba(255,255,255,.03);  
+opacity:0;  
+}  
+  
+.showCard{  
+animation:fadeCard 2s forwards;  
+}  
+  
+@keyframes fadeCard{  
+to{  
+opacity:1;  
+}  
+}  
+  
+.card p{  
+font-size:18px;  
+margin:10px 0;  
+}  
+  
+.quote{  
+margin-top:35px;  
+font-size:20px;  
+max-width:700px;  
+line-height:1.8;  
+opacity:0;  
+font-style:italic;  
+}  
+  
+.showQuote{  
+animation:fadeCard 2s forwards;  
+}  
+  
+.footer{  
+margin-top:30px;  
+font-size:28px;  
+opacity:0;  
+}  
+  
+.showFooter{  
+animation:fadeCard 2s forwards;  
+}  
+  
+</style>  </head>  
+<body>  <div class="screen" id="screen">  <div class="line" id="l1">  
+Initializing Universe Scan...  
+</div>  <div class="line" id="l2" style="display:none;">  
+Scanning Characters...  
+<div class="progress">  
+<div class="fill" id="scanBar"></div>  
+</div>  
+</div>  <div class="line" id="l3" style="display:none;">  
+Checking NPCs... ❌  
+</div>  <div class="line" id="l4" style="display:none;">  
+Checking Background Characters... ❌  
+</div>  <div class="line" id="l5" style="display:none;">  
+Checking Legends... ✅  
+</div>  <div class="line" id="l6" style="display:none;">  
+Identity Found:  
+<b style="color:white;">Dhruv</b>  
+</div>  <div class="stats" id="stats">  <div class="stat">  
+Humour 97%  
+<div class="bar">  
+<div class="barfill" style="width:97%"></div>  
+</div>  
+</div>  <div class="stat">  
+Patience 43%  
+<div class="bar">  
+<div class="barfill" style="width:43%"></div>  
+</div>  
+</div>  <div class="stat">  
+Chaos 100%  
+<div class="bar">  
+<div class="barfill" style="width:100%"></div>  
+</div>  
+</div>  <div class="stat">  
+Memories ∞  
+<div class="bar">  
+<div class="barfill" style="width:100%"></div>  
+</div>  
+</div>  </div>  </div>  <div class="errorScreen" id="errorScreen">  <div class="errorTitle">  
+⚠ SYSTEM ERROR  
+</div>  <div class="errorText">  
+System unable to classify subject.<br><br>  Reason:<br>
+Too many memories...<br>
+Too much chaos...<br>
+Too many stories...
+
+</div>  </div>  <div class="blackout" id="blackout"></div>  <div class="award" id="award">  <div class="spotlight"></div>  <div class="awardSmall">  
+ANNUAL CEREMONY  
+</div>  <div class="awardText" id="awardText">  
+And the award goes to...  
+</div>  <div class="name" id="name">  
+DHRUV  
+</div>  <div class="card" id="card">  <p>🏆 STATUS: LEGENDARY</p>  
+<p>⭐ RARITY: 1 OF 1</p>  
+<p>🎂 ANNUAL EVENT: ACTIVE</p>  </div>  <div class="quote" id="quote">
+
+Some people count years.<br>
+Some people create memories.<br><br>
+
+Today celebrates both.<br><br>
+
+May this chapter bring more smiles,
+more adventures,
+and more unforgettable moments.<br><br>
+
+🎂 Happy Birthday, Dhruv 🎂
+
+</div>  <div class="footer" id="footer">  
+✨  
+</div>  </div>  <script>  
+  
+setTimeout(()=>{  
+document.getElementById("l2").style.display="block";  
+setTimeout(()=>{  
+document.getElementById("scanBar").style.width="100%";  
+},100);  
+},1000);  
+  
+setTimeout(()=>{  
+document.getElementById("l3").style.display="block";  
+},3500);  
+  
+setTimeout(()=>{  
+document.getElementById("l4").style.display="block";  
+},5000);  
+  
+setTimeout(()=>{  
+document.getElementById("l5").style.display="block";  
+},6500);  
+  
+setTimeout(()=>{  
+document.getElementById("l6").style.display="block";  
+},8000);  
+  
+setTimeout(()=>{  
+document.getElementById("stats").style.display="block";  
+},9500);  
+  
+setTimeout(()=>{  
+document.body.classList.add("glitch");  
+  
+if(navigator.vibrate){  
+navigator.vibrate([200,100,200,100,300]);  
+}  
+  
+},13500);  
+  
+setTimeout(()=>{  
+  
+document.body.classList.remove("glitch");  
+document.getElementById("screen").style.display="none";  
+document.getElementById("errorScreen").style.display="block";  
+  
+},15000);  
+  
+setTimeout(()=>{  
+  
+document.getElementById("errorScreen").style.display="none";  
+document.getElementById("blackout").style.display="block";  
+  
+},19000);  
+  
+setTimeout(()=>{  
+  
+document.getElementById("blackout").style.display="none";  
+document.getElementById("award").style.display="flex";  
+  
+},20000);  
+  
+setTimeout(()=>{  
+document.getElementById("name").classList.add("showName");  
+},25000);  
+  
+setTimeout(()=>{  
+document.getElementById("card").classList.add("showCard");  
+},28000);  
+  
+setTimeout(()=>{  
+document.getElementById("quote").classList.add("showQuote");  
+},31000);  
+  
+setTimeout(()=>{  
+document.getElementById("footer").classList.add("showFooter");  
+},34000);  
+  
+</script>  </body>  
+</html>
